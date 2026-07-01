@@ -13,17 +13,17 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
 .badge{background:#27ae60;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;margin-left:8px;}
 .sub{font-size:12px;color:#a8c4e0;margin-top:3px;}
 .upd{font-size:11px;color:#a8c4e0;}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 16px;}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px;}
 .st{background:#fff;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:12px;border-left:3px solid #eda100;color:#784212;}
 .st.ok{border-color:#27ae60;color:#1e5631;}.st.err{border-color:#e34948;color:#641e16;}
-.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:20px;}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
 .kpi{background:#fff;border-radius:8px;padding:14px 16px;border-left:3px solid #2e5fa3;}
 .kpi .lb{font-size:11px;color:#888;margin-bottom:6px;}
 .kpi .vl{font-size:22px;font-weight:600;color:#1f3864;}
 .kpi .dl{font-size:11px;margin-top:4px;}
 .up{color:#1baf7a;}.dn{color:#e34948;}.ne{color:#888;}
-.tb{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid #ddd;}
-.tab{font-size:13px;padding:8px 16px;cursor:pointer;border-radius:6px 6px 0 0;color:#666;background:transparent;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;}
+.tb{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid #ddd;flex-wrap:wrap;}
+.tab{font-size:12px;padding:8px 14px;cursor:pointer;border-radius:6px 6px 0 0;color:#666;background:transparent;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;}
 .tab.active{color:#2e5fa3;border-bottom:3px solid #2e5fa3;font-weight:600;background:#fff;}
 .tab:hover:not(.active){background:#f0f4f8;}
 .pn{display:none;}.pn.active{display:block;}
@@ -36,194 +36,277 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
 .lg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:#555;}
 .lg span{display:flex;align-items:center;gap:5px;}
 .sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
-.hmw{overflow-x:auto;margin-top:8px;}
-table.hm{border-collapse:collapse;font-size:11px;width:100%;}
-table.hm th{color:#888;font-weight:500;padding:4px 6px;text-align:center;white-space:nowrap;font-size:10px;}
-table.hm th.l{text-align:left;}
-table.hm td.nm{font-size:11px;color:#333;white-space:nowrap;padding:4px 8px 4px 0;font-weight:600;}
-table.hm td.cl{width:34px;height:26px;border-radius:3px;text-align:center;font-size:10px;font-weight:600;}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px;}
-.sc{background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid;}
-.sc.gn{border-color:#27ae60;}.sc.rd{border-color:#e34948;}.sc.yw{border-color:#eda100;}
-.sc .ss{font-size:10px;color:#888;margin-bottom:3px;}
-.sc .sl{font-size:12px;font-weight:600;color:#1f3864;}
-.sc .sv{font-size:15px;font-weight:700;margin-top:4px;}
-.sc .sn{font-size:10px;color:#888;margin-top:3px;}
 .ib{background:#e8f4fd;border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:#154360;line-height:1.6;}
-@media(max-width:600px){.gr{grid-template-columns:1fr;}.cd.fl{grid-column:1;}.kg{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.gr{grid-template-columns:1fr;}.cd.fl{grid-column:1;}.kg{grid-template-columns:1fr 1fr;}}
 </style>
 </head>
 <body>
 <div class="hdr">
-  <div><h1>Monitor Macroeconómico — Argentina <span class="badge">LIVE</span></h1>
-  <div class="sub">Fuentes: INDEC y BCRA — Datos cargados desde Google Sheets — Refresco automático cada 5 minutos</div></div>
+  <div><h1>Monitor Macro Argentina <span class="badge">LIVE</span></h1>
+  <div class="sub">INDEC y BCRA via Google Sheets — refresco automatico cada 5 minutos</div></div>
   <div class="upd" id="upd">Cargando...</div>
 </div>
 <div class="wrap">
   <div class="st" id="st">Conectando con Google Sheets...</div>
   <div class="kg">
-    <div class="kpi"><div class="lb">IPC último mes</div><div class="vl" id="kI">—</div><div class="dl ne" id="kdI">cargando</div></div>
-    <div class="kpi"><div class="lb">EMAE último dato</div><div class="vl" id="kE">—</div><div class="dl ne" id="kdE">cargando</div></div>
-    <div class="kpi"><div class="lb">Reservas brutas</div><div class="vl" id="kR">—</div><div class="dl ne" id="kdR">cargando</div></div>
-    <div class="kpi"><div class="lb">TC oficial</div><div class="vl" id="kT">—</div><div class="dl ne" id="kdT">cargando</div></div>
-    <div class="kpi"><div class="lb">Acumulado 2026</div><div class="vl" id="kA">—</div><div class="dl ne" id="kdA">cargando</div></div>
-    <div class="kpi"><div class="lb">Inflación interanual</div><div class="vl" id="kY">—</div><div class="dl ne" id="kdY">cargando</div></div>
+    <div class="kpi"><div class="lb">IPC ultimo mes</div><div class="vl" id="kI">-</div><div class="dl ne" id="kdI">...</div></div>
+    <div class="kpi"><div class="lb">EMAE ultimo dato</div><div class="vl" id="kE">-</div><div class="dl ne" id="kdE">...</div></div>
+    <div class="kpi"><div class="lb">Reservas brutas</div><div class="vl" id="kR">-</div><div class="dl ne" id="kdR">...</div></div>
+    <div class="kpi"><div class="lb">TC oficial</div><div class="vl" id="kT">-</div><div class="dl ne" id="kdT">...</div></div>
+    <div class="kpi"><div class="lb">Riesgo pais</div><div class="vl" id="kRp">-</div><div class="dl ne" id="kdRp">...</div></div>
+    <div class="kpi"><div class="lb">Balanza comercial</div><div class="vl" id="kBc">-</div><div class="dl ne" id="kdBc">...</div></div>
+    <div class="kpi"><div class="lb">Desempleo</div><div class="vl" id="kDes">-</div><div class="dl ne" id="kdDes">...</div></div>
+    <div class="kpi"><div class="lb">CCL</div><div class="vl" id="kCcl">-</div><div class="dl ne" id="kdCcl">...</div></div>
   </div>
   <div class="tb">
-    <button class="tab active" onclick="sw('inf',this)">Inflación</button>
+    <button class="tab active" onclick="sw('inf',this)">Inflacion</button>
     <button class="tab" onclick="sw('act',this)">Actividad</button>
     <button class="tab" onclick="sw('res',this)">Reservas y TC</button>
-    <button class="tab" onclick="sw('heat',this)">Heatmap</button>
-    <button class="tab" onclick="sw('ciclo',this)">Señales</button>
+    <button class="tab" onclick="sw('ext',this)">Sector Externo</button>
+    <button class="tab" onclick="sw('emp',this)">Empleo</button>
+    <button class="tab" onclick="sw('ciclo',this)">Senales</button>
   </div>
+
+  <!-- INFLACION -->
   <div class="pn active" id="pn-inf">
-    <div class="gr"><div class="cd fl"><div class="ct">IPC mensual</div><div class="cs">Porcentaje mensual — serie completa desde Google Sheet — INDEC</div><div style="position:relative;height:240px"><canvas id="cIPC"></canvas></div><div class="sr">Verde menor 2% — Amarillo 2 a 4% — Naranja 4 a 8% — Rojo mayor 8%</div></div></div>
+    <div class="gr"><div class="cd fl"><div class="ct">IPC mensual — serie completa</div><div class="cs">Porcentaje mensual desde 2015 — INDEC</div><div style="position:relative;height:260px"><canvas id="cIPC"></canvas></div><div class="sr">2015-2016: estimaciones privadas. Desde dic-2016: datos oficiales INDEC.</div></div></div>
     <div class="gr">
-      <div class="cd"><div class="ct">Acumulado por año</div><div class="cs">Porcentaje acumulado enero a último mes disponible</div><div style="position:relative;height:200px"><canvas id="cAcum"></canvas></div></div>
-      <div class="cd"><div class="ct">Últimos 12 meses</div><div class="cs">Evolución reciente de la inflación mensual</div><div style="position:relative;height:200px"><canvas id="cMoM"></canvas></div></div>
+      <div class="cd"><div class="ct">Acumulado por anio</div><div class="cs">Porcentaje acumulado enero a ultimo mes</div><div style="position:relative;height:200px"><canvas id="cAcum"></canvas></div></div>
+      <div class="cd"><div class="ct">Ultimos 12 meses</div><div class="cs">Evolucion reciente de la inflacion mensual</div><div style="position:relative;height:200px"><canvas id="cMoM"></canvas></div></div>
     </div>
   </div>
+
+  <!-- ACTIVIDAD -->
   <div class="pn" id="pn-act">
-    <div class="gr"><div class="cd fl"><div class="ct">EMAE variación interanual</div><div class="cs">Porcentaje vs mismo mes año anterior — INDEC — Azul crecimiento Rojo contracción</div><div style="position:relative;height:240px"><canvas id="cEMAE"></canvas></div><div class="sr">Último dato disponible: marzo 2026</div></div></div>
-    <div class="ib">Ciclo actual: agro e intermediación financiera lideran el crecimiento. Industria y comercio siguen bajo presión. Marzo 2026 marcó fuerte rebote mas 5.5 por ciento i.a. tras la caída de febrero menos 2.1 por ciento.</div>
+    <div class="gr"><div class="cd fl"><div class="ct">EMAE — variacion interanual</div><div class="cs">Porcentaje vs mismo mes anio anterior — INDEC — Azul crecimiento Rojo contraccion</div><div style="position:relative;height:260px"><canvas id="cEMAE"></canvas></div><div class="sr">Serie 2015-2026. Ultimo dato disponible: marzo 2026.</div></div></div>
+    <div class="gr">
+      <div class="cd"><div class="ct">EMAE vs IPC — perspectiva</div><div class="cs">Actividad e inflacion en el mismo grafico</div><div class="lg"><span><span class="sq" style="background:#2a78d6"></span>EMAE i.a.</span><span><span class="sq" style="background:#e34948"></span>IPC mensual</span></div><div style="position:relative;height:200px"><canvas id="cCicloAct"></canvas></div></div>
+      <div class="cd"><div class="ct">EMAE ultimos 24 meses</div><div class="cs">Zoom en el ciclo reciente</div><div style="position:relative;height:200px"><canvas id="cEMAEzoom"></canvas></div></div>
+    </div>
   </div>
+
+  <!-- RESERVAS Y TC -->
   <div class="pn" id="pn-res">
     <div class="gr">
-      <div class="cd"><div class="ct">Reservas brutas BCRA</div><div class="cs">USD miles de millones</div><div style="position:relative;height:220px"><canvas id="cRes"></canvas></div><div class="sr">BCRA compró USD 11.1B en 2026 superando meta anual de 10B</div></div>
-      <div class="cd"><div class="ct">Tipo de cambio oficial</div><div class="cs">Fin de mes en pesos por dólar — BCRA COM A 3500</div><div style="position:relative;height:220px"><canvas id="cTC"></canvas></div><div class="sr">Banda cambiaria desde abril 2026: 1000 a 1778 pesos</div></div>
+      <div class="cd"><div class="ct">Reservas brutas BCRA</div><div class="cs">USD miles de millones — serie completa</div><div style="position:relative;height:220px"><canvas id="cRes"></canvas></div><div class="sr">Actualizado automaticamente via API BCRA v4.0</div></div>
+      <div class="cd"><div class="ct">Tipo de cambio oficial</div><div class="cs">Pesos por dolar fin de mes — BCRA</div><div style="position:relative;height:220px"><canvas id="cTC"></canvas></div><div class="sr">Banda cambiaria desde abril 2026: 1000 a 1778 pesos</div></div>
     </div>
-    <div class="gr"><div class="cd fl"><div class="ct">Variación mensual reservas</div><div class="cs">Cambio en USD miles de millones vs mes anterior</div><div style="position:relative;height:180px"><canvas id="cRmom"></canvas></div></div></div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Variacion mensual reservas</div><div class="cs">Cambio en USD miles de millones vs mes anterior</div><div style="position:relative;height:180px"><canvas id="cRmom"></canvas></div></div>
+      <div class="cd"><div class="ct">CCL historico</div><div class="cs">Contado con liquidacion en pesos por dolar</div><div style="position:relative;height:180px"><canvas id="cCCL"></canvas></div></div>
+    </div>
   </div>
-  <div class="pn" id="pn-heat">
-    <div class="cd fl">
-      <div class="ct">Heatmap IPC por año y mes</div><div class="cs">Verde inflación baja — Rojo inflación alta — INDEC</div>
-      <div class="hmw"><table class="hm" id="htbl"></table></div>
-      <div style="display:flex;gap:14px;margin-top:12px;font-size:10px;color:#888;flex-wrap:wrap;">
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#1e5631"></span>menor a 2%</span>
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#27ae60"></span>2 a 4%</span>
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#eda100"></span>4 a 8%</span>
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#e34948"></span>8 a 15%</span>
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:2px;background:#641e16"></span>mayor a 15%</span>
+
+  <!-- SECTOR EXTERNO -->
+  <div class="pn" id="pn-ext">
+    <div class="gr">
+      <div class="cd"><div class="ct">Exportaciones e importaciones</div><div class="cs">USD millones por mes — INDEC</div><div class="lg"><span><span class="sq" style="background:#1baf7a"></span>Exportaciones</span><span><span class="sq" style="background:#e34948"></span>Importaciones</span></div><div style="position:relative;height:220px"><canvas id="cExIm"></canvas></div><div class="sr">Fuente: INDEC Intercambio Comercial Argentino</div></div>
+      <div class="cd"><div class="ct">Balanza comercial mensual</div><div class="cs">Superavit o deficit en USD millones</div><div style="position:relative;height:220px"><canvas id="cBal"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Riesgo pais EMBI+</div><div class="cs">Puntos basicos — JP Morgan via Ambito</div><div style="position:relative;height:200px"><canvas id="cRp"></canvas></div><div class="sr">Datos disponibles desde 2025. Completar historico manualmente.</div></div>
+      <div class="cd"><div class="ct">Exportaciones acumuladas por anio</div><div class="cs">Total anual en USD millones</div><div style="position:relative;height:200px"><canvas id="cExAnual"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- EMPLEO -->
+  <div class="pn" id="pn-emp">
+    <div class="gr">
+      <div class="cd"><div class="ct">Tasa de desempleo</div><div class="cs">Porcentaje — INDEC EPH trimestral</div><div style="position:relative;height:240px"><canvas id="cDes"></canvas></div><div class="sr">Fuente: INDEC Encuesta Permanente de Hogares. Frecuencia trimestral.</div></div>
+      <div class="cd">
+        <div class="ct">Contexto del mercado laboral</div>
+        <div class="cs">Lecturas historicas clave</div>
+        <div style="padding:12px 0">
+          <div style="margin-bottom:16px;padding:12px;background:#f8f9fa;border-radius:8px;border-left:3px solid #e34948">
+            <div style="font-size:11px;color:#888">Pico de desempleo</div>
+            <div style="font-size:18px;font-weight:600;color:#e34948">~13.1%</div>
+            <div style="font-size:11px;color:#555">Q2 2020 — Pandemia COVID-19</div>
+          </div>
+          <div style="margin-bottom:16px;padding:12px;background:#f8f9fa;border-radius:8px;border-left:3px solid #eda100">
+            <div style="font-size:11px;color:#888">Maximo reciente pre-Milei</div>
+            <div style="font-size:18px;font-weight:600;color:#eda100">10.6%</div>
+            <div style="font-size:11px;color:#555">Q1/Q2 2019 — Crisis cambiaria</div>
+          </div>
+          <div style="padding:12px;background:#f8f9fa;border-radius:8px;border-left:3px solid #1baf7a">
+            <div style="font-size:11px;color:#888">Ultimo dato disponible</div>
+            <div style="font-size:18px;font-weight:600;color:#1baf7a" id="desUlt">-</div>
+            <div style="font-size:11px;color:#555" id="desUltPer">cargando...</div>
+          </div>
+        </div>
       </div>
     </div>
+    <div class="ib">El desempleo en Argentina se publica trimestralmente con aproximadamente 60 dias de rezago. Es un indicador rezagado del ciclo — sube despues de que la economia ya cayo, y baja despues de que ya se recupero. Para senales tempranas del mercado laboral usar empleo registrado del SIPA (MTEySS) que se publica mensualmente.</div>
   </div>
+
+  <!-- SENALES -->
   <div class="pn" id="pn-ciclo">
-    <div class="sg" id="sg"></div>
-    <div class="cd fl">
-      <div class="ct">EMAE vs IPC en perspectiva</div><div class="cs">Eje izquierdo EMAE porcentaje i.a. — Eje derecho IPC porcentaje mensual</div>
-      <div class="lg"><span><span class="sq" style="background:#2a78d6"></span>EMAE i.a.</span><span><span class="sq" style="background:#e34948"></span>IPC mensual</span></div>
-      <div style="position:relative;height:240px"><canvas id="cCiclo"></canvas></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px" id="sg"></div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Reservas vs Riesgo pais</div><div class="cs">Dos termometros clave del acceso al credito externo</div><div class="lg"><span><span class="sq" style="background:#2a78d6"></span>Reservas USD B (izq)</span><span><span class="sq" style="background:#e34948"></span>Riesgo pais pbs (der)</span></div><div style="position:relative;height:220px"><canvas id="cResRp"></canvas></div></div>
+      <div class="cd"><div class="ct">Brecha cambiaria CCL vs oficial</div><div class="cs">Porcentaje de diferencia — termometro de tension cambiaria</div><div style="position:relative;height:220px"><canvas id="cBrecha"></canvas></div></div>
     </div>
   </div>
 </div>
+
 <script>
 var CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vSfLU-m3kqT4M1bHt3N9YwurltxhSuzBjxj-eCnRXCWXTTCZaxmOWovctGSC0TW6f4xcHg6ZwC4NGb6/pub?gid=0&single=true&output=csv';
 var CH={};
 function mk(id,cfg){if(CH[id])CH[id].destroy();var c=document.getElementById(id);if(!c)return;CH[id]=new Chart(c,cfg);}
 function bo(yL,y2L){
   var o={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{bodyFont:{size:11},titleFont:{size:11}}},
-    scales:{x:{ticks:{font:{size:10},color:'#888',maxRotation:45,autoSkip:true,maxTicksLimit:18},grid:{display:false}},
+    scales:{x:{ticks:{font:{size:10},color:'#888',maxRotation:45,autoSkip:true,maxTicksLimit:20},grid:{display:false}},
             y:{ticks:{font:{size:10},color:'#888'},grid:{color:'rgba(0,0,0,0.06)'},title:yL?{display:true,text:yL,font:{size:10},color:'#888'}:{display:false}}}};
   if(y2L)o.scales.y2={type:'linear',position:'right',ticks:{font:{size:10},color:'#e34948'},grid:{display:false},title:{display:true,text:y2L,font:{size:10},color:'#e34948'}};
   return o;
 }
-function parseCSV(txt){
-  var lines=txt.trim().split('\n'),h=lines[0].split(',').map(function(x){return x.trim();});
-  return lines.slice(1).map(function(r){var v=r.split(','),o={};h.forEach(function(k,i){o[k]=v[i]?v[i].trim():'';});return o;});
+function pcsv(txt){
+  var l=txt.trim().split('\n'),h=l[0].split(',').map(function(x){return x.trim();});
+  return l.slice(1).map(function(r){var v=r.split(','),o={};h.forEach(function(k,i){o[k]=v[i]?v[i].trim():'';});return o;});
 }
-function fp(p){var pts=p.split('-');var ms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];return ms[parseInt(pts[1])-1]+' '+pts[0].slice(2);}
-function ic(v){if(v<2)return{bg:'#1e5631',t:'#d5f5e3'};if(v<4)return{bg:'#27ae60',t:'#fff'};if(v<8)return{bg:'#eda100',t:'#fff'};if(v<15)return{bg:'#e34948',t:'#fff'};return{bg:'#641e16',t:'#fadbd8'};}
+function fp(p){if(!p)return '';var pts=p.split('-');var ms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];return ms[parseInt(pts[1])-1]+' '+pts[0].slice(2);}
 function nv(v){return v!==''&&v!=null&&!isNaN(+v)?+v:null;}
-function yoy(data,idx){if(idx<11)return null;var p=1;for(var i=idx-11;i<=idx;i++){var v=nv(data[i].ipc_mensual);if(v!==null)p*=(1+v/100);}return((p-1)*100).toFixed(1);}
+function last(arr){return arr.filter(function(v){return v!==null;}).slice(-1)[0];}
+function prev(arr){return arr.filter(function(v){return v!==null;}).slice(-2)[0];}
+
 function render(data){
   var labs=data.map(function(d){return fp(d.periodo);});
   var ipc=data.map(function(d){return nv(d.ipc_mensual);});
   var emae=data.map(function(d){return nv(d.emae_ia);});
   var res=data.map(function(d){return nv(d.reservas_usd_b);});
   var tc=data.map(function(d){return nv(d.tc_oficial);});
-  var lI=ipc.filter(function(v){return v!==null;}).slice(-1)[0];
-  var pI=ipc.filter(function(v){return v!==null;}).slice(-2)[0];
-  var lE=emae.filter(function(v){return v!==null;}).slice(-1)[0];
-  var lR=res.filter(function(v){return v!==null;}).slice(-1)[0];
-  var pR=res.filter(function(v){return v!==null;}).slice(-2)[0];
-  var lT=tc.filter(function(v){return v!==null;}).slice(-1)[0];
-  var pT=tc.filter(function(v){return v!==null;}).slice(-2)[0];
-  document.getElementById('kI').textContent=lI!=null?lI.toFixed(2)+'%':'—';
-  var dI=lI-pI;document.getElementById('kdI').className='dl '+(dI<=0?'up':'dn');document.getElementById('kdI').textContent=(dI>0?'sube ':'baja ')+Math.abs(dI).toFixed(2)+'pp vs mes ant.';
-  document.getElementById('kE').textContent=lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'%':'—';
+  var rp=data.map(function(d){return nv(d.riesgo_pais);});
+  var expo=data.map(function(d){return nv(d.expo_usd_mill);});
+  var impo=data.map(function(d){return nv(d.impo_usd_mill);});
+  var des=data.map(function(d){return nv(d.desempleo_pct);});
+  var ccl=data.map(function(d){return nv(d.ccl_usd);});
+  var bal=expo.map(function(v,i){return v!==null&&impo[i]!==null?+(v-impo[i]).toFixed(0):null;});
+  var brecha=ccl.map(function(v,i){return v!==null&&tc[i]!==null&&tc[i]>0?+((v-tc[i])/tc[i]*100).toFixed(1):null;});
+
+  // KPIs
+  var lI=last(ipc),pI=prev(ipc),lE=last(emae),lR=last(res),pR=prev(res),lT=last(tc),pT=prev(tc);
+  var lRp=last(rp),pRp=prev(rp),lBal=last(bal),lDes=last(des),lCcl=last(ccl);
+
+  function setKpi(id,did,val,delta,fmt,upGood){
+    document.getElementById(id).textContent=val||'-';
+    if(delta!==null&&delta!==undefined){
+      var up=delta>=0;
+      document.getElementById(did).className='dl '+(upGood?(up?'up':'dn'):(up?'dn':'up'));
+      document.getElementById(did).textContent=(up?'+':'')+fmt(delta)+' vs mes ant.';
+    }
+  }
+  setKpi('kI','kdI',lI!=null?lI.toFixed(2)+'%':'-',lI&&pI?lI-pI:null,function(d){return Math.abs(d).toFixed(2)+'pp';},false);
+  document.getElementById('kE').textContent=lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'%':'-';
   document.getElementById('kdE').className='dl '+(lE>=0?'up':'dn');document.getElementById('kdE').textContent='variacion i.a. ultimo dato';
-  document.getElementById('kR').textContent=lR!=null?'USD '+lR.toFixed(1)+'B':'—';
-  var dR=lR-pR;document.getElementById('kdR').className='dl '+(dR>=0?'up':'dn');document.getElementById('kdR').textContent=(dR>=0?'sube ':'baja ')+Math.abs(dR).toFixed(1)+'B vs mes ant.';
-  document.getElementById('kT').textContent=lT!=null?'$'+lT.toLocaleString('es-AR'):'—';
-  document.getElementById('kdT').className='dl ne';document.getElementById('kdT').textContent=(((lT-pT)/pT)*100).toFixed(1)+'% vs mes ant.';
-  var d26=data.filter(function(d){return d.periodo.startsWith('2026')&&d.ipc_mensual;});
-  var ac=1;d26.forEach(function(d){var v=nv(d.ipc_mensual);if(v!==null)ac*=(1+v/100);});
-  var acp=((ac-1)*100).toFixed(1);
-  document.getElementById('kA').textContent=acp+'%';document.getElementById('kdA').className='dl '+(+acp<15?'up':'dn');document.getElementById('kdA').textContent=d26.length+' meses acumulados 2026';
-  var liIdx=ipc.map(function(v,i){return v!==null?i:-1;}).filter(function(i){return i>=0;}).slice(-1)[0];
-  var ia=yoy(data,liIdx);
-  document.getElementById('kY').textContent=ia?ia+'%':'—';document.getElementById('kdY').className='dl ne';document.getElementById('kdY').textContent='ultimos 12 meses estimado';
+  setKpi('kR','kdR',lR!=null?'USD '+lR.toFixed(1)+'B':'-',lR&&pR?lR-pR:null,function(d){return Math.abs(d).toFixed(1)+'B';},true);
+  setKpi('kT','kdT',lT!=null?'$'+lT.toLocaleString('es-AR'):'-',lT&&pT?(lT-pT)/pT*100:null,function(d){return Math.abs(d).toFixed(1)+'%';},false);
+  setKpi('kRp','kdRp',lRp!=null?lRp+' pbs':'-',lRp&&pRp?lRp-pRp:null,function(d){return Math.abs(d).toFixed(0)+' pbs';},false);
+  document.getElementById('kBc').textContent=lBal!=null?(lBal>=0?'+':'')+lBal.toLocaleString('es-AR')+' M':'-';
+  document.getElementById('kdBc').className='dl '+(lBal>=0?'up':'dn');document.getElementById('kdBc').textContent='balanza ultimo mes';
+  document.getElementById('kDes').textContent=lDes!=null?lDes.toFixed(1)+'%':'-';
+  document.getElementById('kdDes').className='dl ne';document.getElementById('kdDes').textContent='ultimo dato EPH INDEC';
+  document.getElementById('kCcl').textContent=lCcl!=null?'$'+lCcl.toLocaleString('es-AR'):'-';
+  document.getElementById('kdCcl').className='dl ne';document.getElementById('kdCcl').textContent='contado con liqui';
+
+  // Desempleo sidebar
+  var desUltVal=lDes!=null?lDes.toFixed(1)+'%':'-';
+  var desUltPer=data.filter(function(d){return nv(d.desempleo_pct)!==null;}).slice(-1)[0];
+  document.getElementById('desUlt').textContent=desUltVal;
+  document.getElementById('desUltPer').textContent=desUltPer?fp(desUltPer.periodo):'sin dato';
+
+  // GRAFICOS INFLACION
   var ipcC=ipc.map(function(v){return v===null?'transparent':v<2?'rgba(30,86,49,.8)':v<4?'rgba(39,174,96,.8)':v<8?'rgba(237,161,0,.8)':'rgba(227,73,72,.8)';});
-  mk('cIPC',{type:'bar',data:{labels:labs,datasets:[{data:ipc,backgroundColor:ipcC,borderRadius:3}]},options:bo('%')});
+  mk('cIPC',{type:'bar',data:{labels:labs,datasets:[{data:ipc,backgroundColor:ipcC,borderRadius:2}]},options:bo('%')});
   var yrs=[...new Set(data.map(function(d){return d.periodo.slice(0,4);}))];
   var acV=yrs.map(function(y){var p=1;data.filter(function(d){return d.periodo.startsWith(y)&&d.ipc_mensual;}).forEach(function(d){var v=nv(d.ipc_mensual);if(v!==null)p*=(1+v/100);});return+((p-1)*100).toFixed(1);});
-  mk('cAcum',{type:'bar',data:{labels:yrs,datasets:[{data:acV,backgroundColor:acV.map(function(v){return v>50?'rgba(227,73,72,.8)':v>20?'rgba(237,161,0,.8)':'rgba(39,174,96,.8)';}),borderRadius:4}]},options:bo('%')});
+  mk('cAcum',{type:'bar',data:{labels:yrs,datasets:[{data:acV,backgroundColor:acV.map(function(v){return v>100?'rgba(100,30,22,.8)':v>50?'rgba(227,73,72,.8)':v>20?'rgba(237,161,0,.8)':'rgba(39,174,96,.8)';}),borderRadius:4}]},options:bo('%')});
   mk('cMoM',{type:'bar',data:{labels:labs.slice(-12),datasets:[{data:ipc.slice(-12),backgroundColor:ipc.slice(-12).map(function(v){return v===null?'transparent':v<=2?'rgba(30,86,49,.8)':v<=4?'rgba(39,174,96,.8)':'rgba(227,73,72,.8)';}),borderRadius:3}]},options:bo('%')});
-  mk('cEMAE',{type:'bar',data:{labels:labs,datasets:[{data:emae,backgroundColor:emae.map(function(v){return v===null?'transparent':v>=0?'rgba(42,120,214,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('%')});
-  mk('cRes',{type:'line',data:{labels:labs,datasets:[{data:res,borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#2a78d6',fill:true,tension:.3,spanGaps:true}]},options:bo('USD B')});
-  mk('cTC',{type:'line',data:{labels:labs,datasets:[{data:tc,borderColor:'#8e44ad',backgroundColor:'rgba(142,68,173,.07)',borderWidth:2,pointRadius:2,fill:true,tension:.3,spanGaps:true}]},options:bo('$/USD')});
-  var rmom=res.map(function(v,i){return i===0||v===null||res[i-1]===null?null:+(v-res[i-1]).toFixed(2);});
-  mk('cRmom',{type:'bar',data:{labels:labs,datasets:[{data:rmom,backgroundColor:rmom.map(function(v){return v===null?'transparent':v>=0?'rgba(27,175,122,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('USD B')});
-  var ms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  var h='<thead><tr><th class="l">Anio</th>'+ms.map(function(m){return '<th>'+m+'</th>';}).join('')+'</tr></thead><tbody>';
-  yrs.forEach(function(y){
-    h+='<tr><td class="nm">'+y+'</td>';
-    ms.forEach(function(m,mi){
-      var per=y+'-'+String(mi+1).padStart(2,'0');
-      var row=data.find(function(d){return d.periodo===per;});
-      if(row&&row.ipc_mensual){var v=+row.ipc_mensual;var c=ic(v);h+='<td class="cl" style="background:'+c.bg+';color:'+c.t+'" title="'+v+'%">'+v.toFixed(1)+'</td>';}
-      else h+='<td class="cl" style="background:#f4f5f7;color:#ccc">—</td>';
-    });
-    h+='</tr>';
-  });
-  document.getElementById('htbl').innerHTML=h+'</tbody>';
-  var sigs=[
-    {s:'Inflacion',l:'IPC ultimo mes',v:lI!=null?lI.toFixed(2)+'%':'—',sig:lI!=null&&lI<3?'gn':lI<5?'yw':'rd',n:lI<3?'Desaceleracion sostenida':'Presion inflacionaria'},
-    {s:'Actividad',l:'EMAE ultimo dato',v:lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'% i.a.':'—',sig:lE!=null&&lE>3?'gn':lE>0?'yw':'rd',n:lE>3?'Expansion consolidada':lE>0?'Crecimiento moderado':'Contraccion'},
-    {s:'Reservas',l:'Reservas brutas',v:lR!=null?'USD '+lR.toFixed(1)+'B':'—',sig:lR!=null&&lR>40?'gn':lR>30?'yw':'rd',n:lR>40?'Nivel historicamente alto':'Acumulacion en proceso'},
-    {s:'Tipo de cambio',l:'TC oficial',v:lT!=null?'$'+lT.toLocaleString('es-AR'):'—',sig:'yw',n:'Banda 1000 a 1778 desde abril 2026'},
-    {s:'Inflacion',l:'Acumulado 2026',v:acp+'%',sig:+acp<15?'gn':+acp<25?'yw':'rd',n:'Meta oficial aprox 10% anual'},
-    {s:'Inflacion',l:'Interanual estimada',v:ia?ia+'%':'—',sig:ia&&+ia<40?'yw':'rd',n:'Tendencia bajista sostenida'},
-  ];
-  document.getElementById('sg').innerHTML=sigs.map(function(s){return'<div class="sc '+s.sig+'"><div class="ss">'+s.s+'</div><div class="sl">'+s.l+'</div><div class="sv" style="color:'+(s.sig==='gn'?'#1baf7a':s.sig==='rd'?'#e34948':'#eda100')+'">'+s.v+'</div><div class="sn">'+s.n+'</div></div>';}).join('');
+
+  // GRAFICOS ACTIVIDAD
+  mk('cEMAE',{type:'bar',data:{labels:labs,datasets:[{data:emae,backgroundColor:emae.map(function(v){return v===null?'transparent':v>=0?'rgba(42,120,214,.75)':'rgba(227,73,72,.75)';}),borderRadius:2}]},options:bo('%')});
+  mk('cEMAEzoom',{type:'bar',data:{labels:labs.slice(-24),datasets:[{data:emae.slice(-24),backgroundColor:emae.slice(-24).map(function(v){return v===null?'transparent':v>=0?'rgba(42,120,214,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('%')});
   var cl=labs.filter(function(_,i){return emae[i]!==null&&ipc[i]!==null;});
   var ce=emae.filter(function(v,i){return v!==null&&ipc[i]!==null;});
   var ci=ipc.filter(function(v,i){return v!==null&&emae[i]!==null;});
-  mk('cCiclo',{type:'line',data:{labels:cl,datasets:[
-    {data:ce,borderColor:'#2a78d6',borderWidth:2,pointRadius:3,pointBackgroundColor:'#2a78d6',tension:.3,fill:false,yAxisID:'y'},
-    {data:ci,borderColor:'#e34948',borderWidth:2,pointRadius:3,pointBackgroundColor:'#e34948',tension:.3,fill:false,borderDash:[5,3],yAxisID:'y2'}
+  mk('cCicloAct',{type:'line',data:{labels:cl,datasets:[
+    {data:ce,borderColor:'#2a78d6',borderWidth:2,pointRadius:0,tension:.3,fill:false,yAxisID:'y'},
+    {data:ci,borderColor:'#e34948',borderWidth:2,pointRadius:0,tension:.3,fill:false,borderDash:[5,3],yAxisID:'y2'}
   ]},options:bo('EMAE % i.a.','IPC % mensual')});
+
+  // GRAFICOS RESERVAS Y TC
+  mk('cRes',{type:'line',data:{labels:labs,datasets:[{data:res,borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,.08)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('USD B')});
+  mk('cTC',{type:'line',data:{labels:labs,datasets:[{data:tc,borderColor:'#8e44ad',backgroundColor:'rgba(142,68,173,.07)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('$/USD')});
+  var rmom=res.map(function(v,i){return i===0||v===null||res[i-1]===null?null:+(v-res[i-1]).toFixed(2);});
+  mk('cRmom',{type:'bar',data:{labels:labs,datasets:[{data:rmom,backgroundColor:rmom.map(function(v){return v===null?'transparent':v>=0?'rgba(27,175,122,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('USD B')});
+  mk('cCCL',{type:'line',data:{labels:labs,datasets:[{data:ccl,borderColor:'#eda100',backgroundColor:'rgba(237,161,0,.07)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('$/USD')});
+
+  // GRAFICOS SECTOR EXTERNO
+  var exIm=expo.map(function(_,i){return expo[i]!==null||impo[i]!==null;});
+  var extLabs=labs.filter(function(_,i){return exIm[i];});
+  var expoF=expo.filter(function(v){return v!==null;});
+  var impoF=impo.filter(function(v){return v!==null;});
+  mk('cExIm',{type:'bar',data:{labels:extLabs,datasets:[
+    {label:'Expo',data:expoF,backgroundColor:'rgba(27,175,122,.75)',borderRadius:2},
+    {label:'Impo',data:impoF,backgroundColor:'rgba(227,73,72,.6)',borderRadius:2}
+  ]},options:{...bo('USD mill.'),plugins:{legend:{display:false}}}});
+  var balF=bal.filter(function(v){return v!==null;});
+  mk('cBal',{type:'bar',data:{labels:extLabs,datasets:[{data:balF,backgroundColor:balF.map(function(v){return v>=0?'rgba(27,175,122,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('USD mill.')});
+  var rpF=rp.filter(function(v){return v!==null;});
+  var rpLabs=labs.filter(function(_,i){return rp[i]!==null;});
+  mk('cRp',{type:'line',data:{labels:rpLabs,datasets:[{data:rpF,borderColor:'#e34948',backgroundColor:'rgba(227,73,72,.07)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#e34948',fill:true,tension:.3}]},options:bo('pbs')});
+  var exAnual=yrs.map(function(y){var tot=0;var cnt=0;data.filter(function(d){return d.periodo.startsWith(y)&&d.expo_usd_mill;}).forEach(function(d){var v=nv(d.expo_usd_mill);if(v!==null){tot+=v;cnt++;}});return cnt>0?+tot.toFixed(0):null;});
+  mk('cExAnual',{type:'bar',data:{labels:yrs,datasets:[{data:exAnual,backgroundColor:'rgba(27,175,122,.75)',borderRadius:4}]},options:bo('USD mill.')});
+
+  // GRAFICOS EMPLEO
+  var desF=des.filter(function(v){return v!==null;});
+  var desLabs=labs.filter(function(_,i){return des[i]!==null;});
+  mk('cDes',{type:'line',data:{labels:desLabs,datasets:[{data:desF,borderColor:'#eda100',backgroundColor:'rgba(237,161,0,.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#eda100',fill:true,tension:.3}]},options:bo('%')});
+
+  // GRAFICOS SENALES
+  var sigs=[
+    {s:'Inflacion',l:'IPC ultimo mes',v:lI!=null?lI.toFixed(2)+'%':'-',sig:lI!=null&&lI<3?'gn':lI<5?'yw':'rd',n:lI<3?'Desaceleracion sostenida':'Presion inflacionaria'},
+    {s:'Actividad',l:'EMAE ultimo dato',v:lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'% i.a.':'-',sig:lE!=null&&lE>3?'gn':lE>0?'yw':'rd',n:lE>3?'Expansion consolidada':lE>0?'Moderado':'Contraccion'},
+    {s:'Reservas',l:'Reservas brutas',v:lR!=null?'USD '+lR.toFixed(1)+'B':'-',sig:lR!=null&&lR>40?'gn':lR>30?'yw':'rd',n:lR>40?'Nivel alto historico':'Acumulacion en proceso'},
+    {s:'Tipo de cambio',l:'TC oficial',v:lT!=null?'$'+lT.toLocaleString('es-AR'):'-',sig:'yw',n:'Banda 1000 a 1778 desde abr-26'},
+    {s:'Riesgo pais',l:'EMBI+ Argentina',v:lRp!=null?lRp+' pbs':'-',sig:lRp!=null&&lRp<500?'gn':lRp<1000?'yw':'rd',n:lRp<500?'Nivel de acceso al credito':'Restriccion al credito externo'},
+    {s:'Sector externo',l:'Balanza comercial',v:lBal!=null?(lBal>=0?'+':'')+lBal.toLocaleString('es-AR')+' M':'-',sig:lBal!=null&&lBal>=0?'gn':'rd',n:lBal>=0?'Superavit comercial':'Deficit comercial'},
+    {s:'Empleo',l:'Desempleo EPH',v:lDes!=null?lDes.toFixed(1)+'%':'-',sig:lDes!=null&&lDes<7?'gn':lDes<10?'yw':'rd',n:'Dato trimestral con 60 dias de rezago'},
+    {s:'Cambiario',l:'Brecha CCL vs oficial',v:lCcl&&lT?((lCcl-lT)/lT*100).toFixed(1)+'%':'-',sig:lCcl&&lT&&(lCcl-lT)/lT<0.1?'gn':(lCcl-lT)/lT<0.3?'yw':'rd',n:'Menor brecha indica menor tension'},
+  ];
+  var sc={gn:'#27ae60',yw:'#eda100',rd:'#e34948'};
+  var bc={gn:'border-color:#27ae60',yw:'border-color:#eda100',rd:'border-color:#e34948'};
+  document.getElementById('sg').innerHTML=sigs.map(function(s){return'<div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid '+sc[s.sig]+'"><div style="font-size:10px;color:#888;margin-bottom:3px">'+s.s+'</div><div style="font-size:12px;font-weight:600;color:#1f3864">'+s.l+'</div><div style="font-size:15px;font-weight:700;margin-top:4px;color:'+sc[s.sig]+'">'+s.v+'</div><div style="font-size:10px;color:#888;margin-top:3px">'+s.n+'</div></div>';}).join('');
+
+  var resRpLabs=labs.filter(function(_,i){return res[i]!==null||rp[i]!==null;});
+  var resRpRes=res.filter(function(_,i){return res[i]!==null||rp[i]!==null;});
+  var resRpRp=rp.filter(function(_,i){return res[i]!==null||rp[i]!==null;});
+  mk('cResRp',{type:'line',data:{labels:resRpLabs,datasets:[
+    {data:resRpRes,borderColor:'#2a78d6',borderWidth:2,pointRadius:0,tension:.3,fill:false,yAxisID:'y',spanGaps:true},
+    {data:resRpRp,borderColor:'#e34948',borderWidth:2,pointRadius:0,tension:.3,fill:false,borderDash:[5,3],yAxisID:'y2',spanGaps:true}
+  ]},options:bo('Reservas USD B','Riesgo pais pbs')});
+  mk('cBrecha',{type:'line',data:{labels:labs,datasets:[{data:brecha,borderColor:'#eda100',backgroundColor:'rgba(237,161,0,.08)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('%')});
 }
+
 function sw(id,btn){
   document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
   document.querySelectorAll('.pn').forEach(function(p){p.classList.remove('active');});
   btn.classList.add('active');document.getElementById('pn-'+id).classList.add('active');
 }
+
 async function load(){
   try{
     var r=await fetch(CSV);
     if(!r.ok)throw new Error('HTTP '+r.status);
     var t=await r.text();
-    var data=parseCSV(t);
+    var data=pcsv(t);
     if(!data.length)throw new Error('Sin datos');
     render(data);
     var lp=data.filter(function(d){return d.ipc_mensual;}).slice(-1)[0];
     document.getElementById('st').className='st ok';
-    document.getElementById('st').textContent='Datos cargados correctamente — '+data.length+' periodos — Ultimo IPC: '+(lp?fp(lp.periodo):'—');
+    document.getElementById('st').textContent='Datos cargados — '+data.length+' periodos — Ultimo IPC: '+(lp?fp(lp.periodo):'-');
     document.getElementById('upd').textContent='Actualizado: '+new Date().toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   }catch(e){
     document.getElementById('st').className='st err';
-    document.getElementById('st').textContent='Error al cargar datos: '+e.message+'. Verificá que el Sheet esté publicado en la web con acceso publico.';
+    document.getElementById('st').textContent='Error: '+e.message+'. Verificar que el Sheet este publicado.';
   }
 }
 load();
