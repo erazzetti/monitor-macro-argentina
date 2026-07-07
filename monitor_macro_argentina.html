@@ -69,6 +69,7 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
     <button class="tab" onclick="sw('emp',this)">Empleo</button>
     <button class="tab" onclick="sw('fis',this)">Fiscal</button>
     <button class="tab" onclick="sw('ciclo',this)">Señales</button>
+    <button class="tab" onclick="sw('pres',this)">Presidencias</button>
   </div>
 
   <!-- INFLACION -->
@@ -172,6 +173,40 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
       <div class="cd"><div class="ct">Brecha cambiaria CCL vs oficial</div><div class="cs">% diferencia — termómetro de tensión</div><div style="position:relative;height:210px"><canvas id="cBrecha"></canvas></div></div>
     </div>
   </div>
+
+  <!-- PRESIDENCIAS -->
+  <div class="pn" id="pn-pres">
+    <div class="ib">Cada línea arranca en el mes 0 = primer mes de gobierno. Así se compara "manzanas con manzanas": no importa el año calendario, importa cuánto pasó desde que asumieron. Milei aparece con menos meses porque su mandato está en curso.</div>
+    <div class="lg">
+      <span><span class="sq" style="background:#e34948"></span>Macri (dic-15 a nov-19)</span>
+      <span><span class="sq" style="background:#2a78d6"></span>Alberto F. (dic-19 a nov-23)</span>
+      <span><span class="sq" style="background:#8e44ad"></span>Milei (dic-23 a hoy)</span>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Inflación acumulada desde el inicio</div><div class="cs">% acumulado, IPC mes a mes</div><div style="position:relative;height:220px"><canvas id="cPresIPC"></canvas></div></div>
+      <div class="cd"><div class="ct">Devaluación acumulada</div><div class="cs">% variación del TC oficial vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresTC"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Reservas — variación acumulada</div><div class="cs">% variación vs el nivel del mes 0</div><div style="position:relative;height:220px"><canvas id="cPresRes"></canvas></div></div>
+      <div class="cd"><div class="ct">Riesgo país</div><div class="cs">Nivel en puntos básicos</div><div style="position:relative;height:220px"><canvas id="cPresRp"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Actividad económica (EMAE)</div><div class="cs">% interanual, mes a mes de gestión</div><div style="position:relative;height:220px"><canvas id="cPresEMAE"></canvas></div></div>
+      <div class="cd"><div class="ct">Desempleo</div><div class="cs">% trimestral, alineado por mes de gestión</div><div style="position:relative;height:220px"><canvas id="cPresDes"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Salario real privado</div><div class="cs">Índice base oct-2016=100, por mes de gestión</div><div style="position:relative;height:220px"><canvas id="cPresSalPriv"></canvas></div></div>
+      <div class="cd"><div class="ct">Salario real público</div><div class="cs">Índice base oct-2016=100, por mes de gestión</div><div style="position:relative;height:220px"><canvas id="cPresSalPub"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Empleados privados registrados</div><div class="cs">Variación % acumulada vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresEmpPriv"></canvas></div></div>
+      <div class="cd"><div class="ct">Empleados públicos registrados</div><div class="cs">Variación % acumulada vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresEmpPub"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">Crédito privado (pesos reales)</div><div class="cs">Variación % acumulada vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresCredito"></canvas></div></div>
+      <div class="cd"><div class="ct">Informalidad laboral</div><div class="cs">% de asalariados sin descuento jubilatorio</div><div style="position:relative;height:220px"><canvas id="cPresInformal"></canvas></div></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -193,6 +228,102 @@ function fp(p){if(!p)return'';var pts=p.split('-');var ms=['Ene','Feb','Mar','Ab
 function nv(v){return v!==''&&v!=null&&!isNaN(+v)?+v:null;}
 function last(arr){return arr.filter(function(v){return v!==null;}).slice(-1)[0];}
 function prev(arr){return arr.filter(function(v){return v!==null;}).slice(-2)[0];}
+
+// ===================== PRESIDENCIAS =====================
+var PRESIDENTES=[
+  {nombre:'Macri',      inicio:'2015-12', fin:'2019-11', color:'#e34948'},
+  {nombre:'Alberto F.', inicio:'2019-12', fin:'2023-11', color:'#2a78d6'},
+  {nombre:'Milei',      inicio:'2023-12', fin:null,      color:'#8e44ad'}
+];
+
+function mesIndex(periodo, inicio){
+  var p=periodo.split('-'), i=inicio.split('-');
+  return (parseInt(p[0])-parseInt(i[0]))*12 + (parseInt(p[1])-parseInt(i[1]));
+}
+
+function serieDelMandato(data, pres, campo){
+  var out=[];
+  data.forEach(function(d){
+    var m=mesIndex(d.periodo, pres.inicio);
+    if(m<0) return;
+    if(pres.fin!==null && d.periodo>pres.fin) return;
+    out[m]=nv(d[campo]);
+  });
+  return out;
+}
+
+function acumIPC(serie){
+  var acc=[], p=1;
+  for(var i=0;i<serie.length;i++){
+    if(serie[i]!=null) p*=(1+serie[i]/100);
+    acc[i]=+((p-1)*100).toFixed(1);
+  }
+  return acc;
+}
+
+function variacionVsBase(serie){
+  var base=null, out=[];
+  for(var i=0;i<serie.length;i++){
+    if(base===null && serie[i]!=null) base=serie[i];
+    out[i]=(base!=null && serie[i]!=null) ? +((serie[i]-base)/base*100).toFixed(1) : null;
+  }
+  return out;
+}
+
+function renderPresidencias(data){
+  var maxMeses=0;
+  var dsIPC=[],dsTC=[],dsRes=[],dsRp=[],dsEMAE=[],dsDes=[];
+  var dsSalPriv=[],dsSalPub=[],dsEmpPriv=[],dsEmpPub=[],dsCredito=[],dsInformal=[];
+
+  PRESIDENTES.forEach(function(pres){
+    var ipc=serieDelMandato(data,pres,'ipc_mensual');
+    var tc=serieDelMandato(data,pres,'tc_oficial');
+    var res=serieDelMandato(data,pres,'reservas_usd_b');
+    var rp=serieDelMandato(data,pres,'riesgo_pais');
+    var emae=serieDelMandato(data,pres,'emae_ia');
+    var des=serieDelMandato(data,pres,'desempleo_pct');
+    var salPriv=serieDelMandato(data,pres,'salario_real_privado');
+    var salPub=serieDelMandato(data,pres,'salario_real_publico');
+    var empPriv=serieDelMandato(data,pres,'empleados_privado');
+    var empPub=serieDelMandato(data,pres,'empleados_publico');
+    var credito=serieDelMandato(data,pres,'credito_pesos_real');
+    var informal=serieDelMandato(data,pres,'informalidad_pct');
+
+    maxMeses=Math.max(maxMeses, ipc.length, tc.length, salPriv.length, empPriv.length);
+
+    var base={borderColor:pres.color,borderWidth:2,pointRadius:0,tension:.3,fill:false,spanGaps:true};
+    function ds(data_,extra){var o=Object.assign({label:pres.nombre,data:data_},base);return Object.assign(o,extra||{});}
+
+    dsIPC.push(ds(acumIPC(ipc)));
+    dsTC.push(ds(variacionVsBase(tc)));
+    dsRes.push(ds(variacionVsBase(res)));
+    dsRp.push(ds(rp));
+    dsEMAE.push(ds(emae));
+    dsDes.push(ds(des,{pointRadius:3,pointBackgroundColor:pres.color}));
+    dsSalPriv.push(ds(salPriv));
+    dsSalPub.push(ds(salPub));
+    dsEmpPriv.push(ds(variacionVsBase(empPriv)));
+    dsEmpPub.push(ds(variacionVsBase(empPub)));
+    dsCredito.push(ds(variacionVsBase(credito)));
+    dsInformal.push(ds(informal,{pointRadius:3,pointBackgroundColor:pres.color}));
+  });
+
+  var mesesLabels=[]; for(var m=0;m<maxMeses;m++) mesesLabels.push('m'+m);
+
+  mk('cPresIPC',{type:'line',data:{labels:mesesLabels,datasets:dsIPC},options:bo('% acumulado')});
+  mk('cPresTC',{type:'line',data:{labels:mesesLabels,datasets:dsTC},options:bo('% acumulado')});
+  mk('cPresRes',{type:'line',data:{labels:mesesLabels,datasets:dsRes},options:bo('% acumulado')});
+  mk('cPresRp',{type:'line',data:{labels:mesesLabels,datasets:dsRp},options:bo('pbs')});
+  mk('cPresEMAE',{type:'line',data:{labels:mesesLabels,datasets:dsEMAE},options:bo('% i.a.')});
+  mk('cPresDes',{type:'line',data:{labels:mesesLabels,datasets:dsDes},options:bo('%')});
+  mk('cPresSalPriv',{type:'line',data:{labels:mesesLabels,datasets:dsSalPriv},options:bo('Índice oct-16=100')});
+  mk('cPresSalPub',{type:'line',data:{labels:mesesLabels,datasets:dsSalPub},options:bo('Índice oct-16=100')});
+  mk('cPresEmpPriv',{type:'line',data:{labels:mesesLabels,datasets:dsEmpPriv},options:bo('% acumulado')});
+  mk('cPresEmpPub',{type:'line',data:{labels:mesesLabels,datasets:dsEmpPub},options:bo('% acumulado')});
+  mk('cPresCredito',{type:'line',data:{labels:mesesLabels,datasets:dsCredito},options:bo('% acumulado')});
+  mk('cPresInformal',{type:'line',data:{labels:mesesLabels,datasets:dsInformal},options:bo('%')});
+}
+// ===================== FIN PRESIDENCIAS =====================
 
 function render(data){
   var labs=data.map(function(d){return fp(d.periodo);});
@@ -316,7 +447,7 @@ function render(data){
   // SENALES
   var sigs=[
     {s:'Inflación',l:'IPC último mes',v:lI!=null?lI.toFixed(2)+'%':'-',sig:lI!=null&&lI<3?'gn':lI<5?'yw':'rd',n:lI<3?'Desaceleración sostenida':'Presión inflacionaria'},
-    {s:'Actividad',l:'EMAE último dato',v:lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'% i.a.':'-',sig:lE!=null&&lE>3?'gn':lE>0?'yw':'rd',n:lE>3?'Expansión consolidada':lE>0?'Moderado':'Contracción'},
+    {s:'Actividad',l:'EMAE último dato',v:lE!=null?(lE>0?'+':'')+lE.toFixed(1)+'%':'-',sig:lE!=null&&lE>3?'gn':lE>0?'yw':'rd',n:lE>3?'Expansión consolidada':lE>0?'Moderado':'Contracción'},
     {s:'Reservas',l:'Reservas brutas',v:lR!=null?'USD '+lR.toFixed(1)+'B':'-',sig:lR!=null&&lR>40?'gn':lR>30?'yw':'rd',n:lR>40?'Nivel alto histórico':'Acumulación'},
     {s:'Tipo de cambio',l:'Brecha CCL',v:lCcl&&lT?((lCcl-lT)/lT*100).toFixed(1)+'%':'-',sig:lCcl&&lT&&(lCcl-lT)/lT<0.1?'gn':(lCcl-lT)/lT<0.3?'yw':'rd',n:'Menor brecha = menor tensión'},
     {s:'Riesgo país',l:'EMBI+ Argentina',v:lRp!=null?lRp+' pbs':'-',sig:lRp!=null&&lRp<500?'gn':lRp<1000?'yw':'rd',n:lRp<500?'Acceso al crédito mejora':'Restricción al crédito'},
@@ -334,6 +465,9 @@ function render(data){
     {data:rp,borderColor:'#e34948',borderWidth:2,pointRadius:0,tension:.3,fill:false,borderDash:[5,3],yAxisID:'y2',spanGaps:true}
   ]},options:bo('Reservas USD B','Riesgo país pbs')});
   mk('cBrecha',{type:'line',data:{labels:labs,datasets:[{data:brecha,borderColor:'#eda100',backgroundColor:'rgba(237,161,0,.08)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('%')});
+
+  // PRESIDENCIAS
+  renderPresidencias(data);
 }
 
 function sw(id,btn){
