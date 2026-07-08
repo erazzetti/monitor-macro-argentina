@@ -199,6 +199,16 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
       <div class="cd"><div class="ct">Salario real público</div><div class="cs">Índice base oct-2016=100, por mes de gestión</div><div style="position:relative;height:220px"><canvas id="cPresSalPub"></canvas></div></div>
     </div>
     <div class="gr">
+      <div class="cd"><div class="ct">Salario real privado — variación relativa</div><div class="cs">Índice: mes 0 de cada gestión = 100</div><div style="position:relative;height:220px"><canvas id="cPresSalPrivIdx"></canvas></div></div>
+      <div class="cd"><div class="ct">Salario real público — variación relativa</div><div class="cs">Índice: mes 0 de cada gestión = 100</div><div style="position:relative;height:220px"><canvas id="cPresSalPubIdx"></canvas></div></div>
+    </div>
+    <div class="cd fl sr" style="margin-top:-4px">
+      Diferencia con los dos gráficos de arriba: esos muestran el <b>nivel absoluto</b> de poder adquisitivo
+      (por qué Macri arranca más alto: gobernó primero, más cerca de la base oct-2016=100). Estos dos
+      muestran la <b>variación relativa al punto de partida de cada gestión</b> — quién mejoró o empeoró
+      más respecto a cómo arrancó. Es la métrica que usan los informes de INDEC/CIFRA para comparar gestiones.
+    </div>
+    <div class="gr" style="margin-top:14px">
       <div class="cd"><div class="ct">Empleados privados registrados</div><div class="cs">Variación % acumulada vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresEmpPriv"></canvas></div></div>
       <div class="cd"><div class="ct">Empleados públicos registrados</div><div class="cs">Variación % acumulada vs mes 0</div><div style="position:relative;height:220px"><canvas id="cPresEmpPub"></canvas></div></div>
     </div>
@@ -270,10 +280,19 @@ function variacionVsBase(serie){
   return out;
 }
 
+function indiceVsBase(serie){
+  var base=null, out=[];
+  for(var i=0;i<serie.length;i++){
+    if(base===null && serie[i]!=null) base=serie[i];
+    out[i]=(base!=null && serie[i]!=null) ? +(serie[i]/base*100).toFixed(1) : null;
+  }
+  return out;
+}
+
 function renderPresidencias(data){
   var maxMeses=0;
   var dsIPC=[],dsTC=[],dsRes=[],dsRp=[],dsEMAE=[],dsDes=[];
-  var dsSalPriv=[],dsSalPub=[],dsEmpPriv=[],dsEmpPub=[],dsCredito=[],dsInformal=[];
+  var dsSalPriv=[],dsSalPub=[],dsSalPrivIdx=[],dsSalPubIdx=[],dsEmpPriv=[],dsEmpPub=[],dsCredito=[],dsInformal=[];
 
   PRESIDENTES.forEach(function(pres){
     var ipc=serieDelMandato(data,pres,'ipc_mensual');
@@ -302,6 +321,8 @@ function renderPresidencias(data){
     dsDes.push(ds(des,{pointRadius:3,pointBackgroundColor:pres.color}));
     dsSalPriv.push(ds(salPriv));
     dsSalPub.push(ds(salPub));
+    dsSalPrivIdx.push(ds(indiceVsBase(salPriv)));
+    dsSalPubIdx.push(ds(indiceVsBase(salPub)));
     dsEmpPriv.push(ds(variacionVsBase(empPriv)));
     dsEmpPub.push(ds(variacionVsBase(empPub)));
     dsCredito.push(ds(variacionVsBase(credito)));
@@ -318,6 +339,8 @@ function renderPresidencias(data){
   mk('cPresDes',{type:'line',data:{labels:mesesLabels,datasets:dsDes},options:bo('%')});
   mk('cPresSalPriv',{type:'line',data:{labels:mesesLabels,datasets:dsSalPriv},options:bo('Índice oct-16=100')});
   mk('cPresSalPub',{type:'line',data:{labels:mesesLabels,datasets:dsSalPub},options:bo('Índice oct-16=100')});
+  mk('cPresSalPrivIdx',{type:'line',data:{labels:mesesLabels,datasets:dsSalPrivIdx},options:bo('Índice mes 0=100')});
+  mk('cPresSalPubIdx',{type:'line',data:{labels:mesesLabels,datasets:dsSalPubIdx},options:bo('Índice mes 0=100')});
   mk('cPresEmpPriv',{type:'line',data:{labels:mesesLabels,datasets:dsEmpPriv},options:bo('% acumulado')});
   mk('cPresEmpPub',{type:'line',data:{labels:mesesLabels,datasets:dsEmpPub},options:bo('% acumulado')});
   mk('cPresCredito',{type:'line',data:{labels:mesesLabels,datasets:dsCredito},options:bo('% acumulado')});
