@@ -68,6 +68,7 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
     <button class="tab" onclick="sw('ext',this)">Sector Externo</button>
     <button class="tab" onclick="sw('emp',this)">Empleo</button>
     <button class="tab" onclick="sw('fis',this)">Fiscal</button>
+    <button class="tab" onclick="sw('pbi',this)">PBI</button>
     <button class="tab" onclick="sw('ciclo',this)">Señales</button>
     <button class="tab" onclick="sw('pres',this)">Presidencias</button>
   </div>
@@ -162,6 +163,21 @@ body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;}
     <div class="gr">
       <div class="cd"><div class="ct">Recaudación — variación interanual</div><div class="cs">% vs mismo mes año anterior</div><div style="position:relative;height:190px"><canvas id="cRecYoY"></canvas></div></div>
       <div class="cd"><div class="ct">Recaudación real deflactada</div><div class="cs">Índice base ene-2020=100 ajustado por IPC</div><div style="position:relative;height:190px"><canvas id="cRecReal"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- PBI -->
+  <div class="pn" id="pn-pbi">
+    <div class="ib">El PBI real (columna AB) es <b>trimestral</b> — solo tiene dato en las filas de cierre de trimestre (marzo, junio, septiembre, diciembre). El PBI en USD, la población y el PBI per cápita (columnas AC, AD, AE) son <b>anuales</b> — un solo valor por año, cargado en la fila de diciembre. Ambos gráficos ignoran automáticamente los meses sin dato.</div>
+    <div class="gr">
+      <div class="cd fl"><div class="ct">PBI real — precios constantes 2004</div><div class="cs">Millones de pesos de 2004 · trimestral · INDEC</div><div style="position:relative;height:230px"><canvas id="cPbiReal"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd"><div class="ct">PBI real — variación interanual</div><div class="cs">% vs mismo trimestre del año anterior</div><div style="position:relative;height:200px"><canvas id="cPbiRealYoY"></canvas></div></div>
+      <div class="cd"><div class="ct">PBI per cápita en USD</div><div class="cs">Anual · precios corrientes</div><div style="position:relative;height:200px"><canvas id="cPbiPerCapita"></canvas></div></div>
+    </div>
+    <div class="gr">
+      <div class="cd fl"><div class="ct">Población</div><div class="cs">Anual · millones de habitantes</div><div style="position:relative;height:190px"><canvas id="cPoblacion"></canvas></div></div>
     </div>
   </div>
 
@@ -348,6 +364,32 @@ function renderPresidencias(data){
 }
 // ===================== FIN PRESIDENCIAS =====================
 
+// ===================== PBI =====================
+function renderPBI(data){
+  // PBI real es trimestral: solo tomamos las filas donde la columna tiene dato
+  var realFilas=data.filter(function(d){return d.pbi_real_mill!==''&&d.pbi_real_mill!=null;});
+  var realLabs=realFilas.map(function(d){return fp(d.periodo);});
+  var realVals=realFilas.map(function(d){return nv(d.pbi_real_mill);});
+
+  mk('cPbiReal',{type:'line',data:{labels:realLabs,datasets:[{data:realVals,borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,.08)',borderWidth:2,pointRadius:2,fill:true,tension:.3}]},options:bo('$ mill. de 2004')});
+
+  // Variacion interanual: mismo trimestre, 4 posiciones atras dentro de la serie ya filtrada por trimestre
+  var realYoY=realVals.map(function(v,i){
+    return i>=4 && v!==null && realVals[i-4]!==null ? +((v-realVals[i-4])/realVals[i-4]*100).toFixed(1) : null;
+  });
+  mk('cPbiRealYoY',{type:'bar',data:{labels:realLabs,datasets:[{data:realYoY,backgroundColor:realYoY.map(function(v){return v===null?'transparent':v>=0?'rgba(39,174,96,.75)':'rgba(227,73,72,.75)';}),borderRadius:3}]},options:bo('% i.a.')});
+
+  // PBI per capita, poblacion: anuales (un dato por año, cargado en la fila de diciembre)
+  var anualFilas=data.filter(function(d){return d.pbi_per_capita_usd!==''&&d.pbi_per_capita_usd!=null;});
+  var anualLabs=anualFilas.map(function(d){return d.periodo.slice(0,4);});
+  var perCapitaVals=anualFilas.map(function(d){return nv(d.pbi_per_capita_usd);});
+  var poblacionVals=anualFilas.map(function(d){return nv(d.poblacion)/1000000;}); // en millones de habitantes
+
+  mk('cPbiPerCapita',{type:'bar',data:{labels:anualLabs,datasets:[{data:perCapitaVals,backgroundColor:'rgba(142,68,173,.75)',borderRadius:4}]},options:bo('USD')});
+  mk('cPoblacion',{type:'line',data:{labels:anualLabs,datasets:[{data:poblacionVals,borderColor:'#27ae60',backgroundColor:'rgba(39,174,96,.08)',borderWidth:2,pointRadius:3,fill:true,tension:.3}]},options:bo('Millones de habitantes')});
+}
+// ===================== FIN PBI =====================
+
 function render(data){
   var labs=data.map(function(d){return fp(d.periodo);});
   var ipc=data.map(function(d){return nv(d.ipc_mensual);});
@@ -488,6 +530,9 @@ function render(data){
     {data:rp,borderColor:'#e34948',borderWidth:2,pointRadius:0,tension:.3,fill:false,borderDash:[5,3],yAxisID:'y2',spanGaps:true}
   ]},options:bo('Reservas USD B','Riesgo país pbs')});
   mk('cBrecha',{type:'line',data:{labels:labs,datasets:[{data:brecha,borderColor:'#eda100',backgroundColor:'rgba(237,161,0,.08)',borderWidth:2,pointRadius:0,fill:true,tension:.3,spanGaps:true}]},options:bo('%')});
+
+  // PBI
+  renderPBI(data);
 
   // PRESIDENCIAS
   renderPresidencias(data);
